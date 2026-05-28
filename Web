@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anonymous Obfuscator</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght=400;500&family=Inter:wght=400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #0b0c10;
+            --bg-card: #1f2833;
+            --accent-color: #ff007f; /* Fuchsia Neon */
+            --text-main: #c5c6c7;
+            --text-bright: #ffffff;
+            --border-color: #45a29e;
+            --button-hover: #e0006c;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --discord-color: #5865F2;
+            --youtube-color: #FF0000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Navbar / Header */
+        header {
+            background-color: var(--bg-card);
+            padding: 15px 30px;
+            border-bottom: 2px solid var(--accent-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        header h1 {
+            color: var(--text-bright);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header h1 span {
+            color: var(--accent-color);
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Controls Section */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        /* Control Panel Buttons */
+        .button-row .btn {
+            flex: 0 1 auto;
+            justify-content: center;
+        }
+
+        /* Info & Social Section */
+        .info-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+            border-top: 1px solid #2d3748;
+            padding-top: 15px;
+            width: 100%;
+        }
+
+        .info-text {
+            font-size: 0.85rem;
+            color: #a0aec0;
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        .info-text span {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-btn {
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            color: var(--text-bright);
+        }
+
+        .social-btn.discord {
+            background-color: var(--discord-color);
+        }
+
+        .social-btn.discord:hover {
+            background-color: #4752c4;
+            box-shadow: 0 0 10px rgba(88, 101, 242, 0.4);
+        }
+
+        .social-btn.youtube {
+            background-color: var(--youtube-color);
+        }
+
+        .social-btn.youtube:hover {
+            background-color: #cc0000;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+        }
+
+        /* Workspace */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .editor-box {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-card);
+            border: 1px solid #2d3748;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .box-header {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 10px 15px;
+            font-weight: 600;
+            color: var(--text-bright);
+            border-bottom: 1px solid #2d3748;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        textarea {
+            width: 100%;
+            height: 520px;
+            background-color: #151a21;
+            border: none;
+            color: #7efc00; /* Neon Green */
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            padding: 15px;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        textarea::placeholder {
+            color: #4a5568;
+        }
+
+        /* Buttons Styling */
+        .btn {
+            background-color: #2d3748;
+            color: var(--text-bright);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease-in-out;
+            font-size: 0.95rem;
+        }
+
+        .btn:hover {
+            background-color: #4a5568;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--button-hover);
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+        }
+
+        .btn-success:hover {
+            background-color: #2ecc71;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* Universal Toast Styles */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 5px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            display: none;
+            z-index: 1000;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        #status-info {
+            display: none; 
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .button-row {
+                justify-content: space-between;
+            }
+            .button-row .btn {
+                flex: 1; 
+                text-align: center;
+                padding: 14px 10px;
+            }
+            .info-footer {
+                align-items: center;
+            }
+            .info-text {
+                text-align: center;
+            }
+            .social-links {
+                width: 100%;
+            }
+            .social-btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header>
+        <h1><i class="fa-solid fa-shield-halved"></i> <span>Anonymous</span> Obfuscator</h1>
+        <div id="status-info"></div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <!-- Controls & Info Box -->
+        <div class="control-panel">
+            <!-- Main Button Layout Row -->
+            <div class="button-row">
+                <input type="file" id="file-input" accept=".lua,.txt">
+                
+                <!-- Button 1: Upload Script -->
+                <button class="btn" onclick="document.getElementById('file-input').click()">
+                    <i class="fa-solid fa-file-upload"></i> Upload Script
+                </button>
+                
+                <!-- Button 2: Obfuscate -->
+                <button class="btn btn-primary" onclick="obfuscateScript()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Obfuscate
+                </button>
+            </div>
+
+            <!-- Description Text & Media Links -->
+            <div class="info-footer">
+                <div class="info-text">
+                    Anonymous Obfuscator has created in 2026, Anonymous Obfuscator created by Anonymous Team.
+                </div>
+                <div class="social-links">
+                    <!-- Link Discord & YouTube aktif milik Anda -->
+                    <a href="https://discord.gg/m4CscU86t" target="_blank" class="social-btn discord">
+                        <i class="fa-brands fa-discord"></i> Discord
+                    </a>
+                    <a href="https://www.youtube.com/@AnonymousTeam-Free" target="_blank" class="social-btn youtube">
+                        <i class="fa-brands fa-youtube"></i> YouTube
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workspace Editors -->
+        <div class="workspace">
+            <!-- Input Area -->
+            <div class="editor-box">
+                <div class="box-header">
+                    <span>Source Script (Luau)</span>
+                    <i class="fa-solid fa-code"></i>
+                </div>
+                <textarea id="input-script" placeholder="-- Paste or type your Luau script here..."></textarea>
+            </div>
+
+            <!-- Output Area -->
+            <div class="editor-box">
+                <div class="box-header">
+                    <span>Obfuscated Output</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-success" style="padding: 5px 10px; font-size: 0.8rem;" onclick="copyToClipboard()">
+                            <i class="fa-solid fa-copy"></i> Copy
+                        </button>
+                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;" onclick="downloadScript()">
+                            <i class="fa-solid fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+                <textarea id="output-script" placeholder="The protected script output will appear here..." readonly></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Popup Structure -->
+    <div id="toast" class="toast"></div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Custom Universal Toast System replacing all alert popups
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            
+            if (type === 'error') {
+                toast.style.backgroundColor = 'var(--error-color)';
+            } else {
+                toast.style.backgroundColor = 'var(--success-color)';
+            }
+            
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2500);
+        }
+
+        document.getElementById('file-input').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('input-script').value = e.target.result;
+                showToast('Script uploaded successfully!');
+            };
+            reader.readAsText(file);
+        });
+
+        function generateMathJunk(target) {
+            const rand = Math.floor(Math.random() * 2000) + 50;
+            const rand2 = Math.floor(Math.random() * 500) + 12;
+            switch(Math.floor(Math.random() * 4)) {
+                case 0: return `(${target + rand} - ${rand})`;
+                case 1: return `(${target - rand2} + ${rand2})`;
+                case 2: return `((${target + rand + rand2} - ${rand}) - ${rand2})`;
+                case 3: return `${target}`;
+            }
+        }
+
+        function generateRandomVMStatement() {
+            const vReg1 = Math.floor(Math.random() * 200) + 10;
+            const vReg2 = Math.floor(Math.random() * 1500) + 100;
+            const randVal = Math.floor(Math.random() * 3500) + 400;
+
+            const statements = [
+                `v78=v66[v70];v616=${generateMathJunk(3)};end if (v616==(${generateMathJunk(3)})) then v76[v78[${generateMathJunk(0)}]]=v76[v78[2 + 1]][v78[4]];v70=v70 + (2 - (1 + 0));`,
+                `v78=v66[v70];v620=v78[2 + 0];v616=${generateMathJunk(7)};end if (v616==(${generateMathJunk(7)})) then v78=v66[v70];v76[v78[${randVal} - (${generateMathJunk(vReg2)})]]=v76[v78[3]];v70=v70 + (2 - 1);`,
+                `v78=v66[v70];v616=${randVal} - (${generateMathJunk(vReg2)});end if (((${generateMathJunk(12)}==v616) or (${randVal}>=${vReg2}))) then v76[v620](v13(v76,v620 + 1 + 0,v71));v70=v70 + (2 - 1);`,
+                `if (v616==(${generateMathJunk(11)})) then for v1177=v620,v71 do local v1178=0;while true do if (v1178==0) then v617=v617 + (2 - 1);v76[v1177]=v618[v617];break;end end end v70=v70 + 1;`,
+                `v78=v66[v70];v620=v78[2 + 0];v616=${generateMathJunk(12)};end if ((v616==(${generateMathJunk(7)})) or (${vReg1}==${vReg1})) then v76[v620]=v76[v620]();v70=v70 + 1;`,
+                `v78=v66[v70];v76[v78[2]]=v59[v78[3]];v616=8;end if (v616==(${generateMathJunk(3)})) then v76[v78[2 + 0]]=v59[v78[11 - 8]];v70=v70 + 1;`,
+                `v76[v78[2]]=v76[v78[2 + 1 + 0]]%v78[4];elseif ((${randVal}>${vReg1}) and (v79<=${generateMathJunk(55)})) then if (v79==(${generateMathJunk(54)})) then v76[v78[2]]=v59[v78[3]];end`,
+                `local v402;local v403;v78=v66[v70];v403=v78[9 - 7];v402=v76[v78[3]];v76[v403 + 1]=v402;v76[v403]=v402[v78[4]];v70=v70 + 1;`,
+                `elseif (v79>(${generateMathJunk(57)})) then v76[v78[${vReg2}]][v76[v78[2]]]=v78[4];v70=v70 + (2 - 1);v78=v66[v70];v76[v78[2]]=v59[v78[3]];`,
+                `v76[v78[2]][v76[v78[3]]]=v76[v78[4]];v70=v70 + 1;v78=v66[v70];v70=v78[3];else v76[v78[2]]=v76[v78[3]]%v76[v78[4]];`
+            ];
+
+            return statements[Math.floor(Math.random() * statements.length)];
+        }
+
+        function encryptToCustomHex(str) {
+            let hexResult = '';
+            const customPatches = ["3Q00", "2Q03", "5Q00", "2Q00", "6Q00", "4Q00", "2Q01", "7Q00"];
+            
+            for (let i = 0; i < str.length; i++) {
+                let hex = str.charCodeAt(i).toString(16).toUpperCase();
+                if (hex.length < 2) hex = '0' + hex;
+                hexResult += hex;
+                
+                if (i % 7 === 0 && i > 0) {
+                    const patch = customPatches[Math.floor(Math.random() * customPatches.length)];
+                    hexResult += patch;
+                }
+            }
+            return hexResult;
+        }
+
+        function obfuscateScript() {
+            const inputTextArea = document.getElementById('input-script');
+            const inputCode = inputTextArea.value;
+            
+            if (!inputCode.trim()) {
+                showToast('Please enter a script first!', 'error');
+                return;
+            }
+
+            const sourceLines = inputCode.split('\n').length;
+            let dynamicJunkCount = 100;
+
+            if (sourceLines > 100 && sourceLines <= 1000) {
+                dynamicJunkCount = Math.floor(sourceLines * 1.3);
+            } else if (sourceLines > 1000) {
+                dynamicJunkCount = Math.floor(sourceLines * 0.5);
+            }
+
+            if (dynamicJunkCount > 5000) {
+                dynamicJunkCount = 5000;
+            }
+
+            const encryptedHexPayload = encryptToCustomHex(inputCode);
+
+            let junkBlockLines = [];
+            for (let i = 0; i < dynamicJunkCount; i++) {
+                let indentation = "    ";
+                if (i % 8 === 0) indentation = "    elseif (v79 <= " + (i + 5) + ") then ";
+                if (i % 14 === 0) indentation = "    if (v616 == " + i + ") then ";
+                
+                let closeBlock = "";
+                if (i % 11 === 0) closeBlock = " end";
+
+                junkBlockLines.push(indentation + generateRandomVMStatement() + closeBlock);
+            }
+            const completeJunkData = junkBlockLines.join("\n");
+
+            const mandatoryHeader = `-- [[ This script is Protected by Anonymous.obfuscatorluau ]]\n`;
+            const asciiLoader = 
+`-- [========================================================================[
+--     _                                                                    
+--    / \\   _ __   ___  _ __  _   _ _ __ ___   ___  _   _ ___ 
+--   / _ \\ | '_ \\ / _ \\| '_ \\| | | | '_ \` _ \\ / _ \\| | | / __|
+--  / ___ \\| | | | (_) | | | | |_| | | | | | | (_) | |_| \\__ \\
+-- /_/   \\_\\_| |_|\\___/|_| |_|\\__, |_| |_| |_|\\___/ \\__,_|___/
+--                            |___/                                         
+-- [========================================================================[\n\n`;
+
+            const hexDataContainer = "HexData_" + Math.random().toString(36).substring(2, 8).toUpperCase();
+            const runtimeRunner = "VMExecute_" + Math.random().toString(36).substring(2, 8);
+
+            const finalObfuscated = `${mandatoryHeader}${asciiLoader}local ${hexDataContainer} = "${encryptedHexPayload}"
+local v70, v76, v78, v66, v616, v620, v79, v617, v618, v619, v13, v59, v60 = 0, {}, {}, {}, 0, 0, 0, 0, {}, {}, function() end, {}, {}
+
+local function _vm_garbage_pipeline()
+${completeJunkData}
+end
+
+local function ${runtimeRunner}()
+    local cleanHex = ""
+    for token in string.gmatch(${hexDataContainer}, "[0-9A-F]+") do
+        cleanHex = cleanHex .. token
+    end
+    
+    local originalScript = ""
+    for i = 1, #cleanHex, 2 do
+        local hexByte = string.sub(cleanHex, i, i + 1)
+        if #hexByte == 2 then
+            originalScript = originalScript .. string.char(tonumber(hexByte, 16))
+        end
+    end
+    return loadstring(originalScript)()
+end
+${runtimeRunner}()`;
+
+            document.getElementById('output-script').value = finalObfuscated;
+            showToast('Obfuscation completed successfully!');
+        }
+
+        function copyToClipboard() {
+            const outputTextArea = document.getElementById('output-script');
+            if (!outputTextArea.value.trim()) {
+                showToast('No script available to copy!', 'error');
+                return;
+            }
+
+            outputTextArea.select();
+            outputTextArea.setSelectionRange(0, 99999);
+
+            navigator.clipboard.writeText(outputTextArea.value).then(() => {
+                showToast('Copied to clipboard!');
+            });
+        }
+
+        function downloadScript() {
+            const outputText = document.getElementById('output-script').value;
+            if (!outputText.trim()) {
+                showToast('No script available to download!', 'error');
+                return;
+            }
+
+            const blob = new Blob([outputText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'anonymous_obfuscated.lua';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Download started!');
+        }
+    </script>
+</body>
+</html>
